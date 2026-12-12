@@ -169,43 +169,68 @@ def serializar_sequencia(linha):
         'origem': linha['source'],
     }
 
+def validar_acordes(acordes):
+    """Valida e normaliza a lista de acordes do payload de /sequencias."""
+    if not isinstance(acordes, list) or len(acordes) == 0:
+        return None, 'acordes deve ser uma lista não vazia'
+    if len(acordes) > 32:
+        return None, 'no máximo 32 acordes'
+
+    limpos = []
+    for acorde in acordes:
+        if not isinstance(acorde, str):
+            return None, 'cada acorde deve ser texto'
+        acorde = acorde.strip()
+        if not 1 <= len(acorde) <= 20:
+            return None, 'cada acorde deve ter de 1 a 20 caracteres'
+        if ';' in acorde:
+            return None, 'acorde não pode conter ";"'
+        limpos.append(acorde)
+    return limpos, None
+
+
+def validar_nome(nome):
+    """Valida e normaliza o nome opcional da sequência."""
+    if nome is None:
+        return None, None
+    if not isinstance(nome, str):
+        return None, 'nome deve ser texto'
+    nome = nome.strip()
+    if len(nome) > 80:
+        return None, 'nome deve ter no máximo 80 caracteres'
+    return nome or None, None
+
+
+def validar_payload(payload):
+    """Valida o corpo JSON de POST /sequencias.
+
+    Devolve (dados, erro): dados com 'acordes' e 'nome' quando o payload é
+    válido, ou erro com a mensagem a ser devolvida ao cliente.
+    """
+    if not isinstance(payload, dict):
+        return None, 'corpo JSON obrigatório'
+
+    acordes, erro = validar_acordes(payload.get('acordes'))
+    if erro is not None:
+        return None, erro
+
+    nome, erro = validar_nome(payload.get('nome'))
+    if erro is not None:
+        return None, erro
+
+    return {'acordes': acordes, 'nome': nome}, None
+
+
 @app.route('/sequencias', methods=['GET', 'POST'])
 def sequencias():
     if request.method == 'GET':
         return json.dumps([serializar_sequencia(linha) for linha in db.listar()])
 
-    payload = request.get_json(silent=True)
-    if not isinstance(payload, dict):
-        return json.dumps({'erro': 'corpo JSON obrigatório'}), 400
+    dados, erro = validar_payload(request.get_json(silent=True))
+    if erro is not None:
+        return json.dumps({'erro': erro}), 400
 
-    acordes = payload.get('acordes')
-    if not isinstance(acordes, list) or len(acordes) == 0:
-        return json.dumps({'erro': 'acordes deve ser uma lista não vazia'}), 400
-    if len(acordes) > 32:
-        return json.dumps({'erro': 'no máximo 32 acordes'}), 400
-
-    limpos = []
-    for acorde in acordes:
-        if not isinstance(acorde, str):
-            return json.dumps({'erro': 'cada acorde deve ser texto'}), 400
-        acorde = acorde.strip()
-        if not 1 <= len(acorde) <= 20:
-            return json.dumps({'erro': 'cada acorde deve ter de 1 a 20 caracteres'}), 400
-        if ';' in acorde:
-            return json.dumps({'erro': 'acorde não pode conter ";"'}), 400
-        limpos.append(acorde)
-
-    nome = payload.get('nome')
-    if nome is not None:
-        if not isinstance(nome, str):
-            return json.dumps({'erro': 'nome deve ser texto'}), 400
-        nome = nome.strip()
-        if len(nome) > 80:
-            return json.dumps({'erro': 'nome deve ter no máximo 80 caracteres'}), 400
-        if not nome:
-            nome = None
-
-    linha = db.criar_sequencia(limpos, nome)
+    linha = db.criar_sequencia(dados['acordes'], dados['nome'])
     return json.dumps(serializar_sequencia(linha)), 201
 
 @app.route('/similares')
