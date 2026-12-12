@@ -212,6 +212,15 @@ complexidade de main.py::sequencias: 5 (limite 5) | alertas ruff: base=7 agora=5
 === SENSOR APROVADO (2026-12-11 23:54:08, base 28711aad, modo pre-commit) ===
 ```
 
+**7. Hook pre-commit barrando um commit humano, fora do OpenCode.** Ao commitar esta entrega, eu tinha salvo o trecho original como `.py` (incompleto). O hook reprovou o commit:
+
+```
+=== SENSOR REPROVADO (2026-12-11 23:57:20, base 28711aad, modo pre-commit) ===
+[ALERTA NOVO] docs/atividade-sensor/evidencias/trecho-original.py:40 invalid-syntax: Expected class, function definition or async function definition after decorator
+```
+
+Renomeei para `.txt` e o commit passou (`SENSOR APROVADO 23:57:27`).
+
 ## O código melhorou de fato ou o agente apenas satisfez a métrica? Você aceitaria esse diff em uma revisão de código? O que o sensor deixaria passar?
 
 **Melhorou, mas de forma parcial, e a rodada do ciclo mostra exatamente o "satisfazer a métrica".**
