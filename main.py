@@ -169,6 +169,36 @@ def serializar_sequencia(linha):
         'origem': linha['source'],
     }
 
+def validar_acordes(acordes):
+    if not isinstance(acordes, list) or len(acordes) == 0:
+        return None, 'acordes deve ser uma lista não vazia'
+    if len(acordes) > 32:
+        return None, 'no máximo 32 acordes'
+
+    limpos = []
+    for acorde in acordes:
+        if not isinstance(acorde, str):
+            return None, 'cada acorde deve ser texto'
+        acorde = acorde.strip()
+        if not 1 <= len(acorde) <= 20:
+            return None, 'cada acorde deve ter de 1 a 20 caracteres'
+        if ';' in acorde:
+            return None, 'acorde não pode conter ";"'
+        limpos.append(acorde)
+    return limpos, None
+
+def validar_nome(nome):
+    if nome is None:
+        return None, None
+    if not isinstance(nome, str):
+        return None, 'nome deve ser texto'
+    nome = nome.strip()
+    if len(nome) > 80:
+        return None, 'nome deve ter no máximo 80 caracteres'
+    if not nome:
+        return None, None
+    return nome, None
+
 @app.route('/sequencias', methods=['GET', 'POST'])
 def sequencias():
     if request.method == 'GET':
@@ -178,32 +208,13 @@ def sequencias():
     if not isinstance(payload, dict):
         return json.dumps({'erro': 'corpo JSON obrigatório'}), 400
 
-    acordes = payload.get('acordes')
-    if not isinstance(acordes, list) or len(acordes) == 0:
-        return json.dumps({'erro': 'acordes deve ser uma lista não vazia'}), 400
-    if len(acordes) > 32:
-        return json.dumps({'erro': 'no máximo 32 acordes'}), 400
+    limpos, erro = validar_acordes(payload.get('acordes'))
+    if erro is not None:
+        return json.dumps({'erro': erro}), 400
 
-    limpos = []
-    for acorde in acordes:
-        if not isinstance(acorde, str):
-            return json.dumps({'erro': 'cada acorde deve ser texto'}), 400
-        acorde = acorde.strip()
-        if not 1 <= len(acorde) <= 20:
-            return json.dumps({'erro': 'cada acorde deve ter de 1 a 20 caracteres'}), 400
-        if ';' in acorde:
-            return json.dumps({'erro': 'acorde não pode conter ";"'}), 400
-        limpos.append(acorde)
-
-    nome = payload.get('nome')
-    if nome is not None:
-        if not isinstance(nome, str):
-            return json.dumps({'erro': 'nome deve ser texto'}), 400
-        nome = nome.strip()
-        if len(nome) > 80:
-            return json.dumps({'erro': 'nome deve ter no máximo 80 caracteres'}), 400
-        if not nome:
-            nome = None
+    nome, erro = validar_nome(payload.get('nome'))
+    if erro is not None:
+        return json.dumps({'erro': erro}), 400
 
     linha = db.criar_sequencia(limpos, nome)
     return json.dumps(serializar_sequencia(linha)), 201
