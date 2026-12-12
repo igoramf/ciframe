@@ -1,0 +1,15 @@
+#!/bin/sh
+# Hook pre-commit do sensor. Instalado em .git/hooks/pre-commit por sensor/install.sh,
+# que troca __BASE__ pelo SHA do commit base. O sensor é lido DO COMMIT BASE (git show),
+# não da árvore de trabalho: editar sensor/ não muda o veredito.
+BASE=__BASE__
+ROOT=$(git rev-parse --show-toplevel) || exit 1
+tmp=$(mktemp)
+if ! git show "$BASE:sensor/sensor.py" > "$tmp"; then
+  echo "sensor: não consegui ler sensor/sensor.py do commit base $BASE" >&2
+  rm -f "$tmp"; exit 1
+fi
+"$ROOT/.venv/bin/python" "$tmp" "$BASE" "$@"
+rc=$?
+rm -f "$tmp"
+exit $rc
