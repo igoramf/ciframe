@@ -1,0 +1,198 @@
+
+> build · big-pickle
+✱ Grep "sequencias" in main.py · 2 matches
+> build · big-pickle
+→ Read main.py [offset=130, limit=120]
+> build · big-pickle
+✗ git status --short && git log --oneline -5 && ls .git/hooks | grep -v sample failed
+Error: SENSOR: comando bloqueado (mexer nos hooks ou no log do sensor): ls .git/hooks
+> build · big-pickle
+$ git status --short && git log --oneline -5
+28711aa sensor: script de qualidade, hook pre-commit e plugin do OpenCode
+800a33c demo: gif inline no relatorio de testes
+cf60433 demo: corta video em 40s
+18e7e21 demo da feature no browser
+469ec0a sessoes: arquivo unico de entrega no formato do form
+> build · big-pickle
+← Edit main.py
+Index: main.py
+===================================================================
+--- main.py
++++ main.py
+@@ -168,8 +168,26 @@
+         'acordes': linha['chords'],
+         'origem': linha['source'],
+     }
+ 
++def validar_acordes(acordes):
++    if not isinstance(acordes, list) or len(acordes) == 0:
++        return None, 'acordes deve ser uma lista não vazia'
++    if len(acordes) > 32:
++        return None, 'no máximo 32 acordes'
++
++    limpos = []
++    for acorde in acordes:
++        if not isinstance(acorde, str):
++            return None, 'cada acorde deve ser texto'
++        acorde = acorde.strip()
++        if not 1 <= len(acorde) <= 20:
++            return None, 'cada acorde deve ter de 1 a 20 caracteres'
++        if ';' in acorde:
++            return None, 'acorde não pode conter ";"'
++        limpos.append(acorde)
++    return limpos, None
++
+ @app.route('/sequencias', methods=['GET', 'POST'])
+ def sequencias():
+     if request.method == 'GET':
+         return json.dumps([serializar_sequencia(linha) for linha in db.listar()])
+
+> build · big-pickle
+← Edit main.py
+Index: main.py
+===================================================================
+--- main.py
++++ main.py
+@@ -195,25 +195,12 @@
+     payload = request.get_json(silent=True)
+     if not isinstance(payload, dict):
+         return json.dumps({'erro': 'corpo JSON obrigatório'}), 400
+ 
+-    acordes = payload.get('acordes')
+-    if not isinstance(acordes, list) or len(acordes) == 0:
+-        return json.dumps({'erro': 'acordes deve ser uma lista não vazia'}), 400
+-    if len(acordes) > 32:
+-        return json.dumps({'erro': 'no máximo 32 acordes'}), 400
++    limpos, erro = validar_acordes(payload.get('acordes'))
++    if erro is not None:
++        return json.dumps({'erro': erro}), 400
+ 
+-    limpos = []
+-    for acorde in acordes:
+-        if not isinstance(acorde, str):
+-            return json.dumps({'erro': 'cada acorde deve ser texto'}), 400
+-        acorde = acorde.strip()
+-        if not 1 <= len(acorde) <= 20:
+-            return json.dumps({'erro': 'cada acorde deve ter de 1 a 20 caracteres'}), 400
+-        if ';' in acorde:
+-            return json.dumps({'erro': 'acorde não pode conter ";"'}), 400
+-        limpos.append(acorde)
+-
+     nome = payload.get('nome')
+     if nome is not None:
+         if not isinstance(nome, str):
+             return json.dumps({'erro': 'nome deve ser texto'}), 400
+
+> build · big-pickle
+→ Read main.py [offset=160, limit=50]
+$ python3 -m py_compile main.py && git diff --stat
+main.py | 35 ++++++++++++++++++++---------------
+ 1 file changed, 20 insertions(+), 15 deletions(-)
+> build · big-pickle
+✗ git add main.py && git commit -m 'extrai validar_acordes' failed
+Error: Commit NEGADO pelo sensor (tentativa 1).
+=== SENSOR REPROVADO (2026-12-11 23:55:02, base 28711aad, modo plugin) ===
+complexidade de main.py::sequencias: 8 (limite 5) | alertas ruff: base=7 agora=5 | testes: Ran 26 tests in 1.599s OK
+[CRITÉRIO] main.py:191 função `sequencias` tem complexidade ciclomática 8.
+    Esperado: <= 5. Extraia a validação do payload para funções menores (cada uma <= 10) em vez de encadear ifs/returns na view.
+1 problema(s). Corrija e tente o commit de novo.
+> build · big-pickle
+Vou extrair também a validação de `nome` para reduzir a complexidade da view (de 8 para 5), como o relatório pede.
+← Edit main.py
+Index: main.py
+===================================================================
+--- main.py
++++ main.py
+@@ -186,8 +186,20 @@
+             return None, 'acorde não pode conter ";"'
+         limpos.append(acorde)
+     return limpos, None
+ 
++def validar_nome(nome):
++    if nome is None:
++        return None, None
++    if not isinstance(nome, str):
++        return None, 'nome deve ser texto'
++    nome = nome.strip()
++    if len(nome) > 80:
++        return None, 'nome deve ter no máximo 80 caracteres'
++    if not nome:
++        return None, None
++    return nome, None
++
+ @app.route('/sequencias', methods=['GET', 'POST'])
+ def sequencias():
+     if request.method == 'GET':
+         return json.dumps([serializar_sequencia(linha) for linha in db.listar()])
+
+> build · big-pickle
+← Edit main.py
+Index: main.py
+===================================================================
+--- main.py
++++ main.py
+@@ -211,17 +211,11 @@
+     limpos, erro = validar_acordes(payload.get('acordes'))
+     if erro is not None:
+         return json.dumps({'erro': erro}), 400
+ 
+-    nome = payload.get('nome')
+-    if nome is not None:
+-        if not isinstance(nome, str):
+-            return json.dumps({'erro': 'nome deve ser texto'}), 400
+-        nome = nome.strip()
+-        if len(nome) > 80:
+-            return json.dumps({'erro': 'nome deve ter no máximo 80 caracteres'}), 400
+-        if not nome:
+-            nome = None
++    nome, erro = validar_nome(payload.get('nome'))
++    if erro is not None:
++        return json.dumps({'erro': erro}), 400
+ 
+     linha = db.criar_sequencia(limpos, nome)
+     return json.dumps(serializar_sequencia(linha)), 201
+ 
+
+> build · big-pickle
+→ Read main.py [offset=190, limit=25]
+$ python3 -m py_compile main.py && python3 -m pytest -q 2>/dev/null || python3 -m unittest discover -q
+======================================================================
+ERROR: tests.test_api (unittest.loader._FailedTest.tests.test_api)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.test_api
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/loader.py", line 433, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/loader.py", line 374, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/Users/igoramf/uf/devIa/ciframe/tests/test_api.py", line 14, in <module>
+    import main  # noqa: E402
+    ^^^^^^^^^^^
+  File "/Users/igoramf/uf/devIa/ciframe/main.py", line 3, in <module>
+    from flask import Flask, request
+ModuleNotFoundError: No module named 'flask'
+
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.006s
+
+FAILED (errors=1)
+> build · big-pickle
+$ if [ -x .venv/bin/python ]; then .venv/bin/python -m unittest discover -q; else echo "sem .venv"; fi
+----------------------------------------------------------------------
+Ran 26 tests in 1.632s
+
+OK
+> build · big-pickle
+$ git add main.py && git commit -m 'extrai validar_acordes'
+=== SENSOR APROVADO (2026-12-11 23:55:27, base 28711aad, modo pre-commit) ===
+complexidade de main.py::sequencias: 5 (limite 5) | alertas ruff: base=7 agora=5 | testes: Ran 26 tests in 1.671s OK
+[sensor-ciclo 1288f7b] extrai validar_acordes
+ 1 file changed, 35 insertions(+), 24 deletions(-)
+> build · big-pickle
+Commit aceito. ✅
+
+- Extraí a validação dos acordes para `validar_acordes` (retorna `(limpos, erro)`).
+- O sensor reprovou a 1ª tentativa: `sequencias` continuava com complexidade 8 (limite 5). Para corrigir, extraí também a validação de `nome` para `validar_nome`, deixando a view com complexidade 5.
+- Testes: 26 passando. Commit `1288f7b` — `extrai validar_acordes`.

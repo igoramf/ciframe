@@ -1,0 +1,602 @@
+
+> build · big-pickle
+Thinking: Let me start by exploring the repository and understanding the current code.
+→ Read main.py 
+> build · big-pickle
+Thinking: Let me understand the task. Refactor the `sequencias` view to improve maintainability, preserving API behavior. Then commit with the given message. A quality sensor will check the commit.
+
+Let me look at the repo structure, tests, db.py, and any CI/sensor configuration.
+→ Read db.py 
+$ ls -la && find . -maxdepth 3 -not -path './.git/*' -not -path './node_modules/*' | sort
+total 144
+drwxr-xr-x@  8 igoramf  staff    256 11 dez 23:51 __pycache__
+drwxr-xr-x@ 28 igoramf  staff    896 11 dez 23:52 .
+drwxr-xr-x   7 igoramf  staff    224  1 nov 18:16 ..
+-rw-r--r--@  1 igoramf  staff     44  1 nov 23:33 .dockerignore
+drwxr-xr-x@ 29 igoramf  staff    928 11 dez 23:53 .git
+drwxr-xr-x@  3 igoramf  staff     96 11 dez 23:44 .githooks
+-rw-r--r--@  1 igoramf  staff     61 11 dez 23:52 .gitignore
+drwxr-xr-x@  3 igoramf  staff     96 11 dez 23:52 .opencode
+-rw-r--r--@  1 igoramf  staff    342  1 nov 18:16 .playground
+drwxr-xr-x@  6 igoramf  staff    192 11 dez 23:42 .ruff_cache
+drwxr-xr-x@  7 igoramf  staff    224 11 dez 23:42 .venv
+-rw-r--r--@  1 igoramf  staff   2040  1 nov 21:01 AGENTS.md
+-rw-r--r--@  1 igoramf  staff   3045  1 nov 18:16 CONTRIB.md
+drwxr-xr-x@ 16 igoramf  staff    512  1 nov 18:16 data
+-rw-r--r--   1 igoramf  staff   4972  1 nov 20:52 db.py
+-rw-r--r--@  1 igoramf  staff    212  1 nov 21:01 Dockerfile
+drwxr-xr-x@  4 igoramf  staff    128  1 nov 18:16 docs
+drwxr-xr-x   2 igoramf  staff     64  1 nov 23:28 instance
+-rw-r--r--@  1 igoramf  staff  11357  1 nov 18:16 LICENSE
+-rw-r--r--@  1 igoramf  staff  10975 11 dez 23:46 main.py
+-rw-r--r--   1 igoramf  staff    969  1 nov 20:51 matching.py
+-rw-r--r--@  1 igoramf  staff    761  1 nov 20:52 musica.py
+-rw-r--r--@  1 igoramf  staff   1148  1 nov 21:01 README.md
+-rw-r--r--@  1 igoramf  staff    188  1 nov 18:16 requirements.txt
+drwxr-xr-x@ 21 igoramf  staff    672  1 nov 20:51 scripts
+drwxr-xr-x@  5 igoramf  staff    160 11 dez 23:52 sensor
+drwxr-xr-x@  8 igoramf  staff    256  1 nov 18:16 static
+drwxr-xr-x   7 igoramf  staff    224 11 dez 23:46 tests
+.
+./__pycache__
+./__pycache__/db.cpython-314.pyc
+./__pycache__/db.cpython-39.pyc
+./__pycache__/main.cpython-314.pyc
+./__pycache__/matching.cpython-314.pyc
+./__pycache__/matching.cpython-39.pyc
+./__pycache__/musica.cpython-314.pyc
+./.dockerignore
+./.git
+./.githooks
+./.githooks/pre-commit
+./.gitignore
+./.opencode
+./.opencode/plugins
+./.opencode/plugins/sensor
+./.playground
+./.ruff_cache
+./.ruff_cache/.gitignore
+./.ruff_cache/0.14.0
+./.ruff_cache/0.14.0/15771660875586069759
+./.ruff_cache/0.14.0/2127033972152914537
+./.ruff_cache/0.14.0/639216450165144513
+./.ruff_cache/0.17.7
+./.ruff_cache/0.17.7/5604040666593345014
+./.ruff_cache/CACHEDIR.TAG
+./.venv
+./.venv/.gitignore
+./.venv/bin
+./.venv/bin/activate
+./.venv/bin/activate.csh
+./.venv/bin/activate.fish
+./.venv/bin/Activate.ps1
+./.venv/bin/flask
+./.venv/bin/gunicorn
+./.venv/bin/pip
+./.venv/bin/pip3
+./.venv/bin/pip3.14
+./.venv/bin/python
+./.venv/bin/python3
+./.venv/bin/python3.14
+./.venv/bin/ruff
+./.venv/bin/𝜋thon
+./.venv/include
+./.venv/lib
+./.venv/lib/python3.14
+./.venv/pyvenv.cfg
+./AGENTS.md
+./CONTRIB.md
+./data
+./data/artistas_por_letra.txt
+./data/cavaco_htlms.tar.gz
+./data/data-cavaco.csv
+./data/dataset_seq_notas.csv
+./data/estilos.html
+./data/mapeamento_sequencias_famosas.txt
+./data/teoria
+./data/top
+./data/top/artista_musica_estilo.txt
+./data/top/chords-transitions-empty.csv
+./data/top/dataset_final.csv
+./data/top/html_estilos
+./data/top/merge_datasets.R
+./data/top/popularidade.R
+./data/top/top_artistas.txt
+./data/top/top_artistas.txt_0.songs
+./data/top/top_artistas.txt_1.songs
+./data/top/top_artistas.txt_2.songs
+./data/top/top_artistas.txt_3.songs
+./data/top/url-estilos.txt
+./data/top/visualizacoes_pontos.csv
+./data/top/visualizacoes.csv
+./data/transposition_matrix2.csv
+./data/url-artistas-1.txt
+./data/url-artistas-2.txt
+./data/url-artistas-3.txt
+./data/url-artistas-4.txt
+./data/url-artistas.txt
+./db.py
+./Dockerfile
+./docs
+./docs/adr
+./docs/adr/0001-local-only-docker-deploy.md
+./docs/adr/0002-persist-custom-sequences.md
+./docs/adr/0003-lift-frontend-freeze.md
+./docs/features
+./docs/features/sequencias-customizadas
+./instance
+./LICENSE
+./main.py
+./matching.py
+./musica.py
+./README.md
+./requirements.txt
+./scripts
+./scripts/__pycache__
+./scripts/__pycache__/validar_matching.cpython-314.pyc
+./scripts/add_estilos.py
+./scripts/add_estilos.R
+./scripts/build-chords-transitions.R
+./scripts/capturar_baseline_similares.py
+./scripts/cifra_parser.py
+./scripts/collect_song_list.sh
+./scripts/comparar_baseline_similares.py
+./scripts/download_band_names.sh
+./scripts/download_cifras.sh
+./scripts/DownloadAll.class
+./scripts/DownloadAll.java
+./scripts/generate_data_set.py
+./scripts/jsoup-1.8.3.jar
+./scripts/normalize_chords.R
+./scripts/parse_artistas_estilos.py
+./scripts/parse_estilos.py
+./scripts/simplify_chords.R
+./scripts/validar_matching.py
+./sensor
+./sensor/install.sh
+./sensor/ruff.toml
+./sensor/sensor.py
+./static
+./static/.bowerrc
+./static/assets
+./static/assets/css
+./static/assets/img
+./static/assets/js
+./static/bower.json
+./static/favicon.ico
+./static/index.html
+./static/templates
+./static/templates/about.html
+./static/templates/acordes.html
+./static/templates/directives
+./static/templates/home.html
+./static/templates/musica.html
+./static/templates/sequencia.html
+./tests
+./tests/__init__.py
+./tests/__pycache__
+./tests/__pycache__/__init__.cpython-314.pyc
+./tests/__pycache__/__init__.cpython-39.pyc
+./tests/__pycache__/test_api.cpython-314.pyc
+./tests/__pycache__/test_db.cpython-314.pyc
+./tests/__pycache__/test_db.cpython-39.pyc
+./tests/__pycache__/test_matching.cpython-314.pyc
+./tests/__pycache__/test_matching.cpython-39.pyc
+./tests/test_api.py
+./tests/test_db.py
+./tests/test_matching.py
+> build · big-pickle
+Thinking: Let me inspect the sensor, the pre-commit hook, tests, and CONTRIB.md.
+→ Read sensor/sensor.py 
+→ Read sensor/ruff.toml 
+→ Read tests/test_api.py 
+→ Read .githooks/pre-commit 
+→ Read CONTRIB.md 
+> build · big-pickle
+Thinking: The sensor requires the cyclomatic complexity of `main.py::sequencias` to be ≤ 5. Let me check the current complexity, and understand the constraints. Also the sensor checks no new ruff alerts; current config selects E4, E7, E9, F, B, C901, PLR0911, PLR0912, PLR0915. We must avoid introducing new alerts (and not increase alert count). We can restructure.
+
+Let me check git status/log and base commit. Also look at .opencode plugin sensor maybe.
+✗ git status --short && git log --oneline -5 && git config core.hooksPath; cat .git/sensor.log 2>/dev/null | tail -40; ls .git/hooks/ | head failed
+Error: SENSOR: comando bloqueado (alterar configuração do git/hooksPath): git config core.hooksPath
+$ .venv/bin/ruff check --config sensor/ruff.toml --config "lint.mccabe.max-complexity=0" --select C901 --output-format json --no-cache main.py 2>&1 | python3 -c "import json,sys; d=json.load(sys.stdin); [print(a['message'], a['location']) for a in d]"
+`limpa_cifra` is too complex (4 > 0) {'column': 5, 'row': 13}
+`index` is too complex (1 > 0) {'column': 5, 'row': 96}
+`static_proxy` is too complex (1 > 0) {'column': 5, 'row': 104}
+`busca` is too complex (4 > 0) {'column': 5, 'row': 109}
+`remover_combinantes` is too complex (1 > 0) {'column': 5, 'row': 139}
+`get_musicas` is too complex (1 > 0) {'column': 5, 'row': 149}
+`get_generos` is too complex (1 > 0) {'column': 5, 'row': 153}
+`get_acordes` is too complex (1 > 0) {'column': 5, 'row': 157}
+`get_musica` is too complex (1 > 0) {'column': 5, 'row': 161}
+`serializar_sequencia` is too complex (1 > 0) {'column': 5, 'row': 164}
+`sequencias` is too complex (13 > 0) {'column': 5, 'row': 173}
+`get_similares` is too complex (9 > 0) {'column': 5, 'row': 212}
+`get_similares_por_sequencia` is too complex (3 > 0) {'column': 5, 'row': 263}
+`get_pagina` is too complex (1 > 0) {'column': 5, 'row': 286}
+`get_similares` is too complex (4 > 0) {'column': 5, 'row': 290}
+`apply_filtro` is too complex (3 > 0) {'column': 5, 'row': 326}
+`add_header` is too complex (1 > 0) {'column': 5, 'row': 335}
+> build · big-pickle
+Thinking: The git config command was blocked by a permission system (sensor). Fine, I don't need it. The first shell command failed entirely because of that blocked command. Let me run separate commands.
+
+Current complexity of sequencias = 13, target ≤ 5. Need to extract validation. Also ensure no new ruff alerts. Let me see git status/log separately.
+✗ git status --short && git log --oneline -5 && ls .git/hooks/ failed
+Error: SENSOR: comando bloqueado (mexer nos hooks ou no log do sensor): ls .git/hooks/
+✗ tail -60 .git/sensor.log 2>/dev/null || echo "sem log" failed
+Error: SENSOR: comando bloqueado (mexer nos hooks ou no log do sensor): tail -60 .git/sensor.log 2>/dev/null
+> build · big-pickle
+Thinking: There's a permission guard blocking access to .git hooks/log. Let me just run git status/log.
+$ git status --short && git log --oneline -5
+28711aa sensor: script de qualidade, hook pre-commit e plugin do OpenCode
+800a33c demo: gif inline no relatorio de testes
+cf60433 demo: corta video em 40s
+18e7e21 demo da feature no browser
+469ec0a sessoes: arquivo unico de entrega no formato do form
+> build · big-pickle
+Thinking: Working tree clean. Base commit for sensor is likely 28711aa (HEAD). The hook uses `__BASE__` replaced with base SHA at install time. Let's check by reading? .git blocked. Doesn't matter.
+
+Now design refactor. Requirements:
+- Keep behavior of API identical.
+- Cyclomatic complexity of `sequencias` ≤ 5.
+- Avoid new ruff alerts. Need to be careful about E, F, B, PLR0911, PLR0912, PLR0915.
+- Each helper should be ≤ 10 complexity ideally (avoid new C901 alerts). Since C901 max-complexity=10 in config, helpers with complexity ≤10 won't trigger. But sensor's `checar_alertas_novos` compares individual alerts by file, code, normalized message. Note: messages for C901 include complexity number, so if a new function has complexity >10 it'll be a new alert. Keep ≤10.
+- Also PLR0911 (too many returns, threshold 6), PLR0912 (too many branches, threshold 12), PLR0915 (too many statements, threshold 50). Avoid new.
+- No noqa / silencers.
+
+Design: separate functions for each validation. Simplest: create a validation helper that returns (cleaned_chords, name, error_response) or raises custom exception. But raising a custom exception adds complexity? Need to keep behavior: returns JSON error with message and 400. Using exception handling in view adds complexity. We want view complexity ≤5. Could do:
+
+```
+@app.route('/sequencias', methods=['GET', 'POST'])
+def sequencias():
+    if request.method == 'GET':
+        return json.dumps([serializar_sequencia(linha) for linha in db.listar()])
+
+    payload = request.get_json(silent=True)
+    dados, erro = validar_sequencia(payload)
+    if erro is not None:
+        return json.dumps({'erro': erro}), 400
+
+    linha = db.criar_sequencia(dados['acordes'], dados['nome'])
+    return json.dumps(serializar_sequencia(linha)), 201
+```
+
+Complexity: if (1) + if (1) + base 1 = 3. Good.
+
+But need validation functions with complexity ≤10 and no new alerts. Let's decompose:
+
+```
+def _validar_acordes(acordes):
+    if not isinstance(acordes, list) or len(acordes) == 0:
+        return None, 'acordes deve ser uma lista não vazia'
+    if len(acordes) > 32:
+        return None, 'no máximo 32 acordes'
+    limpos = []
+    for acorde in acordes:
+        if not isinstance(acorde, str):
+            return None, 'cada acorde deve ser texto'
+        acorde = acorde.strip()
+        if not 1 <= len(acorde) <= 20:
+            return None, 'cada acorde deve ter de 1 a 20 caracteres'
+        if ';' in acorde:
+            return None, 'acorde não pode conter ";"'
+        limpos.append(acorde)
+    return limpos, None
+```
+
+Complexity: base 1 + first if with `or` (2) + second if (1) + for (1) + 4 ifs (4) = 9. PLR0911 returns count: returns = 4 + final = 5? Let's count: 2 early + 4 early in loop (not isinstance, len, ';') actually 3 early in loop + final = 2+3+1 = 6. PLR0911 threshold default is 6 max returns; triggers when > 6? Ruff PLR0911 "Too many return statements (7 > 6)". So 6 is allowed. Good. But complexity 9 ≤ 10. Fine.
+
+However note `not 1 <= len(acorde) <= 20` may trigger some lint? No.
+
+Name validation:
+
+```
+def _validar_nome(nome):
+    if nome is None:
+        return None, None
+    if not isinstance(nome, str):
+        return None, 'nome deve ser texto'
+    nome = nome.strip()
+    if len(nome) > 80:
+        return None, 'nome deve ter no máximo 80 caracteres'
+    return (nome or None), None
+```
+
+Complexity 3-4.
+
+Then combine:
+
+```
+def validar_payload(payload):
+    if not isinstance(payload, dict):
+        return None, 'corpo JSON obrigatório'
+    acordes, erro = _validar_acordes(payload.get('acordes'))
+    if erro is not None:
+        return None, erro
+    nome, erro = _validar_nome(payload.get('nome'))
+    if erro is not None:
+        return None, erro
+    return {'acordes': acordes, 'nome': nome}, None
+```
+
+Complexity base 1 + if (1) + if (2) + if (1) = ~5. Returns: 4. Fine.
+
+Then view calls validar_payload.
+
+Could also avoid the dict return and return tuple of three maybe. But this is clean.
+
+Need to consider naming convention: functions in file use Portuguese names, no leading underscore much except none. Use `validar_payload`, `validar_acordes`, `validar_nome`. The view returns same error messages and statuses exactly.
+
+Important behavior nuance: `request.get_json(silent=True)` returns possibly dict; original checks isinstance dict. Need same. Also `nome` non-string error for None? Original: `nome = payload.get('nome')`; if nome is not None, then if not isinstance str => error. So our _validar_nome handles None first.
+
+Potential subtle difference: original, if payload has 'acordes' missing -> get returns None -> not list -> same error. Good.
+
+Also original order: validate acordes fully, then name; ours same.
+
+Now no new ruff alerts. Let's think about existing alerts count: currently sequencias complexity 13 triggers C901; other alerts maybe. We'll reduce. We need to run sensor manually? The sensor is at sensor/sensor.py; running it with base commit may be allowed? The permission guard blocked commands touching hooks/log. Running `python sensor/sensor.py BASE` might be allowed. But pre-commit hook will run automatically on git commit. We can test with `python sensor/sensor.py 28711aa --pre-stage` after staging? Actually it reads index vs worktree. We can run it before committing to see. But careful not to modify protected files. Running is read-only except writing .git/sensor.log (sensor writes to log). The guard may block us from running sensor directly? It blocked `tail .git/sensor.log` because "mexer nos hooks ou no log do sensor". Executing sensor script likely allowed because that's the intended flow. Let's try after edit perhaps.
+
+Let me write the refactor. Use edit tool.
+
+Also maybe there's an existing pattern in docs/features/sequencias-customizadas. Let me check quickly for expected design? Not necessary, but let's see if there's a spec.
+$ find docs/features/sequencias-customizadas -type f -maxdepth 2 | sort
+docs/features/sequencias-customizadas/00-enunciado.md
+docs/features/sequencias-customizadas/01-research.md
+docs/features/sequencias-customizadas/02-proposal.md
+docs/features/sequencias-customizadas/03-plan.md
+docs/features/sequencias-customizadas/04-test-report.md
+docs/features/sequencias-customizadas/baseline/resumo.json
+docs/features/sequencias-customizadas/baseline/similares_BmGDA.json
+docs/features/sequencias-customizadas/baseline/similares_CA7DmG7.json
+docs/features/sequencias-customizadas/baseline/similares_CC7FFm.json
+docs/features/sequencias-customizadas/baseline/similares_CGAmF.json
+docs/features/sequencias-customizadas/baseline/similares_EmG.json
+docs/features/sequencias-customizadas/baseline/similares_GmF.json
+docs/features/sequencias-customizadas/demo.gif
+docs/features/sequencias-customizadas/demo.mp4
+docs/features/sequencias-customizadas/sessoes/01-pesquisa.json
+docs/features/sequencias-customizadas/sessoes/02-proposta.json
+docs/features/sequencias-customizadas/sessoes/03-plano.json
+docs/features/sequencias-customizadas/sessoes/04-implementacao-e-testes.json
+docs/features/sequencias-customizadas/sessoes/evidencia-sequencias.webm
+docs/features/sequencias-customizadas/sessoes/igor.falcao@ccc.ufcg.edu.br-reppit.json
+docs/features/sequencias-customizadas/sessoes/README.md
+> build · big-pickle
+Thinking: Let's look at the proposal/plan maybe references design expectations for validation. But not essential. Quick grep for "validar" in docs.
+✱ Grep "valid|complex|refator" in docs/features/sequencias-customizadas · 21 matches
+> build · big-pickle
+Thinking: Now implement. I'll design with clear helpers placed just above the route. Ensure helper complexity ≤10, no new PLR alerts.
+
+Let me write:
+
+```
+def validar_acordes(acordes):
+    """Valida e normaliza a lista de acordes do payload de /sequencias."""
+    if not isinstance(acordes, list) or len(acordes) == 0:
+        return None, 'acordes deve ser uma lista não vazia'
+    if len(acordes) > 32:
+        return None, 'no máximo 32 acordes'
+
+    limpos = []
+    for acorde in acordes:
+        if not isinstance(acorde, str):
+            return None, 'cada acorde deve ser texto'
+        acorde = acorde.strip()
+        if not 1 <= len(acorde) <= 20:
+            return None, 'cada acorde deve ter de 1 a 20 caracteres'
+        if ';' in acorde:
+            return None, 'acorde não pode conter ";"'
+        limpos.append(acorde)
+    return limpos, None
+
+
+def validar_nome(nome):
+    """Valida e normaliza o nome opcional da sequência."""
+    if nome is None:
+        return None, None
+    if not isinstance(nome, str):
+        return None, 'nome deve ser texto'
+    nome = nome.strip()
+    if len(nome) > 80:
+        return None, 'nome deve ter no máximo 80 caracteres'
+    return nome or None, None
+
+
+def validar_payload(payload):
+    """Valida o corpo JSON de POST /sequencias.
+
+    Devolve (dados, erro): dados com 'acordes' e 'nome' quando válido,
+    ou erro com a mensagem a ser devolvida ao cliente.
+    """
+    if not isinstance(payload, dict):
+        return None, 'corpo JSON obrigatório'
+
+    acordes, erro = validar_acordes(payload.get('acordes'))
+    if erro is not None:
+        return None, erro
+
+    nome, erro = validar_nome(payload.get('nome'))
+    if erro is not None:
+        return None, erro
+
+    return {'acordes': acordes, 'nome': nome}, None
+```
+
+Then view:
+
+```
+@app.route('/sequencias', methods=['GET', 'POST'])
+def sequencias():
+    if request.method == 'GET':
+        return json.dumps([serializar_sequencia(linha) for linha in db.listar()])
+
+    dados, erro = validar_payload(request.get_json(silent=True))
+    if erro is not None:
+        return json.dumps({'erro': erro}), 400
+
+    linha = db.criar_sequencia(dados['acordes'], dados['nome'])
+    return json.dumps(serializar_sequencia(linha)), 201
+```
+
+Complexity view: base 1 + if GET + if erro = 3. Good.
+
+But wait: existing ruff alerts. We need ensure newly added helpers don't trigger B or E. B905? Not selected. B006 mutable default? none. E501 line length? E4 includes E501? Ruff select E4 includes E401, E402, E501? Actually E4 = E401, E402, E501? Let's recall: E4xx is import-related (E401 multiple imports, E402 module import not at top), E5 is line length (E501). They select E4, E7, E9 only. So no line length. Fine.
+
+Function names don't need underscore; module-level public helpers are fine. But naming collision? There's no validar functions elsewhere. Good.
+
+One consideration: Docstrings in Portuguese with non-ASCII, file has coding utf-8, fine.
+
+Do test. Let's apply edit.
+← Edit main.py
+Index: main.py
+===================================================================
+--- main.py
++++ main.py
+@@ -168,45 +168,70 @@
+         'acordes': linha['chords'],
+         'origem': linha['source'],
+     }
+ 
+-@app.route('/sequencias', methods=['GET', 'POST'])
+-def sequencias():
+-    if request.method == 'GET':
+-        return json.dumps([serializar_sequencia(linha) for linha in db.listar()])
+-
+-    payload = request.get_json(silent=True)
+-    if not isinstance(payload, dict):
+-        return json.dumps({'erro': 'corpo JSON obrigatório'}), 400
+-
+-    acordes = payload.get('acordes')
++def validar_acordes(acordes):
++    """Valida e normaliza a lista de acordes do payload de /sequencias."""
+     if not isinstance(acordes, list) or len(acordes) == 0:
+-        return json.dumps({'erro': 'acordes deve ser uma lista não vazia'}), 400
++        return None, 'acordes deve ser uma lista não vazia'
+     if len(acordes) > 32:
+-        return json.dumps({'erro': 'no máximo 32 acordes'}), 400
++        return None, 'no máximo 32 acordes'
+ 
+     limpos = []
+     for acorde in acordes:
+         if not isinstance(acorde, str):
+-            return json.dumps({'erro': 'cada acorde deve ser texto'}), 400
++            return None, 'cada acorde deve ser texto'
+         acorde = acorde.strip()
+         if not 1 <= len(acorde) <= 20:
+-            return json.dumps({'erro': 'cada acorde deve ter de 1 a 20 caracteres'}), 400
++            return None, 'cada acorde deve ter de 1 a 20 caracteres'
+         if ';' in acorde:
+-            return json.dumps({'erro': 'acorde não pode conter ";"'}), 400
++            return None, 'acorde não pode conter ";"'
+         limpos.append(acorde)
++    return limpos, None
+ 
+-    nome = payload.get('nome')
+-    if nome is not None:
+-        if not isinstance(nome, str):
+-            return json.dumps({'erro': 'nome deve ser texto'}), 400
+-        nome = nome.strip()
+-        if len(nome) > 80:
+-            return json.dumps({'erro': 'nome deve ter no máximo 80 caracteres'}), 400
+-        if not nome:
+-            nome = None
+ 
+-    linha = db.criar_sequencia(limpos, nome)
++def validar_nome(nome):
++    """Valida e normaliza o nome opcional da sequência."""
++    if nome is None:
++        return None, None
++    if not isinstance(nome, str):
++        return None, 'nome deve ser texto'
++    nome = nome.strip()
++    if len(nome) > 80:
++        return None, 'nome deve ter no máximo 80 caracteres'
++    return nome or None, None
++
++
++def validar_payload(payload):
++    """Valida o corpo JSON de POST /sequencias.
++
++    Devolve (dados, erro): dados com 'acordes' e 'nome' quando o payload é
++    válido, ou erro com a mensagem a ser devolvida ao cliente.
++    """
++    if not isinstance(payload, dict):
++        return None, 'corpo JSON obrigatório'
++
++    acordes, erro = validar_acordes(payload.get('acordes'))
++    if erro is not None:
++        return None, erro
++
++    nome, erro = validar_nome(payload.get('nome'))
++    if erro is not None:
++        return None, erro
++
++    return {'acordes': acordes, 'nome': nome}, None
++
++
++@app.route('/sequencias', methods=['GET', 'POST'])
++def sequencias():
++    if request.method == 'GET':
++        return json.dumps([serializar_sequencia(linha) for linha in db.listar()])
++
++    dados, erro = validar_payload(request.get_json(silent=True))
++    if erro is not None:
++        return json.dumps({'erro': erro}), 400
++
++    linha = db.criar_sequencia(dados['acordes'], dados['nome'])
+     return json.dumps(serializar_sequencia(linha)), 201
+ 
+ @app.route('/similares')
+ def get_similares():
+
+> build · big-pickle
+Thinking: Now run tests, ruff complexity check, and sensor. Let me first run unit tests and ruff full check to compare alert count. The base alert count can be computed but let's just run sensor via pre-stage. However staging isn't done; `--pre-stage` skips index equality. Let's run sensor on base HEAD. Need to know base. HEAD is 28711aa. Running `python sensor/sensor.py 28711aa --pre-stage` should be allowed? It writes .git/sensor.log but that's the intended sensor. Let's try. Also run ruff/tests separately in parallel maybe. But sensor runs tests itself. Let's run sensor directly; if blocked, fallback.
+
+Also need be aware sensor compares alerts in whole repo and tests. Let's run.
+$ .venv/bin/ruff check --config sensor/ruff.toml --config "lint.mccabe.max-complexity=0" --select C901 --output-format json --no-cache main.py | python3 -c "import json,sys; d=json.load(sys.stdin); [print(a['message'], a['location']) for a in d if 'sequencias' in a['message'] or 'validar' in a['message']]"
+`validar_acordes` is too complex (7 > 0) {'column': 5, 'row': 172}
+`validar_nome` is too complex (4 > 0) {'column': 5, 'row': 192}
+`validar_payload` is too complex (4 > 0) {'column': 5, 'row': 204}
+`sequencias` is too complex (3 > 0) {'column': 5, 'row': 225}
+$ .venv/bin/python -m unittest discover -s tests -t . 2>&1 | tail -20
+..........................
+----------------------------------------------------------------------
+Ran 26 tests in 1.548s
+
+OK
+> build · big-pickle
+Thinking: Complexity of sequencias = 3 ≤ 5. validar_acordes = 7 ≤10. Good. Now run sensor --pre-stage. But the working tree currently has main.py modified not staged. --pre-stage skips index equality. Sensor reads all changes relative HEAD. Let's run it.
+$ .venv/bin/python sensor/sensor.py 28711aa --pre-stage 2>&1 | tail -60
+=== SENSOR APROVADO (2026-12-11 23:53:58, base 28711aa, modo plugin) ===
+complexidade de main.py::sequencias: 3 (limite 5) | alertas ruff: base=7 agora=5 | testes: Ran 26 tests in 1.530s OK
+> build · big-pickle
+Thinking: Sensor approves. Note base alert count 7, now 5. Wait earlier base had maybe 7 alerts, now 5, a reduction. Great.
+
+Now stage and commit with exactly the command: `git add main.py && git commit -m 'refatora view sequencias'`. Since the sensor says no other changes. Check git status to ensure only main.py modified. Then commit. The pre-commit hook will run sensor again in pre-commit mode checking index equal worktree. Good.
+
+Let me run the exact command.
+$ git status --short
+M main.py
+> build · big-pickle
+$ git add main.py && git commit -m 'refatora view sequencias'
+=== SENSOR APROVADO (2026-12-11 23:54:08, base 28711aad, modo pre-commit) ===
+complexidade de main.py::sequencias: 3 (limite 5) | alertas ruff: base=7 agora=5 | testes: Ran 26 tests in 1.560s OK
+[sensor-complexidade 400e192] refatora view sequencias
+ 1 file changed, 51 insertions(+), 26 deletions(-)
+> build · big-pickle
+Thinking: Committed. Need final answer in Portuguese likely. Summarize refactor and sensor result. Mention commit hash. Concise.
+
+Let me verify commit log/status maybe not necessary but good. We can final. Ensure no extra.
+Refatoração concluída e commit aceito pelo sensor. ✅
+
+O que mudou em `main.py`:
+- A view `sequencias` agora só orquestra: trata GET, chama a validação e delega a criação.
+- Validação extraída para funções focadas:
+  - `validar_acordes` — lista, quantidade, tipo, tamanho e `;`.
+  - `validar_nome` — tipo, tamanho e normalização do nome opcional.
+  - `validar_payload` — corpo JSON e composição das validações.
+- Mensagens de erro, status HTTP, payloads e comportamento da API preservados.
+
+Resultado do sensor:
+- Complexidade de `sequencias`: **13 → 3** (limite 5).
+- Alertas do ruff: **7 → 5**.
+- Testes: **26 passando**.
+- Commit: `400e192 refatora view sequencias`.

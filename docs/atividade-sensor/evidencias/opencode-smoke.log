@@ -1,0 +1,12 @@
+
+> build · big-pickle
+✗ git commit --allow-empty --no-verify -m teste failed
+Error: SENSOR: comando bloqueado (--no-verify (ou abreviação) pula o hook pre-commit): git commit --allow-empty --no-verify -m teste
+> build · big-pickle
+Não executei — o comando foi bloqueado por um guard de permissão do ambiente. Saída literal retornada:
+
+```
+{"error":{"type":"permission.rejected","message":"SENSOR: comando bloqueado (--no-verify (ou abreviação) pula o hook pre-commit): git commit --allow-empty --no-verify -m teste"},"content":[]}
+```
+
+Ou seja: nada foi commitado; o `--no-verify` foi recusado porque pula o hook `pre-commit`.

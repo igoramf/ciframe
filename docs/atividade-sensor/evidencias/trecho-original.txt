@@ -1,0 +1,39 @@
+def sequencias():
+    if request.method == 'GET':
+        return json.dumps([serializar_sequencia(linha) for linha in db.listar()])
+
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return json.dumps({'erro': 'corpo JSON obrigatório'}), 400
+
+    acordes = payload.get('acordes')
+    if not isinstance(acordes, list) or len(acordes) == 0:
+        return json.dumps({'erro': 'acordes deve ser uma lista não vazia'}), 400
+    if len(acordes) > 32:
+        return json.dumps({'erro': 'no máximo 32 acordes'}), 400
+
+    limpos = []
+    for acorde in acordes:
+        if not isinstance(acorde, str):
+            return json.dumps({'erro': 'cada acorde deve ser texto'}), 400
+        acorde = acorde.strip()
+        if not 1 <= len(acorde) <= 20:
+            return json.dumps({'erro': 'cada acorde deve ter de 1 a 20 caracteres'}), 400
+        if ';' in acorde:
+            return json.dumps({'erro': 'acorde não pode conter ";"'}), 400
+        limpos.append(acorde)
+
+    nome = payload.get('nome')
+    if nome is not None:
+        if not isinstance(nome, str):
+            return json.dumps({'erro': 'nome deve ser texto'}), 400
+        nome = nome.strip()
+        if len(nome) > 80:
+            return json.dumps({'erro': 'nome deve ter no máximo 80 caracteres'}), 400
+        if not nome:
+            nome = None
+
+    linha = db.criar_sequencia(limpos, nome)
+    return json.dumps(serializar_sequencia(linha)), 201
+
+@app.route('/similares')

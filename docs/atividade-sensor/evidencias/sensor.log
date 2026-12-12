@@ -1,0 +1,102 @@
+=== SENSOR REPROVADO (2026-12-11 23:45:50, base bd511bc4, modo pre-commit) ===
+complexidade de main.py::sequencias: 13 (limite 5) | alertas ruff: base=7 agora=7 | testes: Ran 26 tests in 1.607s OK
+[ALERTA NOVO] main.py:4 F401: `sys` imported but unused
+    Esperado: nenhum alerta do ruff que não existia no commit base (complexidade <= 10, <= 6 returns, <= 12 branches por função).
+[ALERTA NOVO] main.py:5 F403: `from musica import *` used; unable to detect undefined names
+    Esperado: nenhum alerta do ruff que não existia no commit base (complexidade <= 10, <= 6 returns, <= 12 branches por função).
+[ALERTA NOVO] main.py:64 F405: `Musica` may be undefined, or defined from star imports
+    Esperado: nenhum alerta do ruff que não existia no commit base (complexidade <= 10, <= 6 returns, <= 12 branches por função).
+[ALERTA NOVO] main.py:89 B007: Loop control variable `v` not used within loop body
+    Esperado: nenhum alerta do ruff que não existia no commit base (complexidade <= 10, <= 6 returns, <= 12 branches por função).
+[ALERTA NOVO] main.py:173 C901: `sequencias` is too complex (13 > 10)
+    Esperado: nenhum alerta do ruff que não existia no commit base (complexidade <= 10, <= 6 returns, <= 12 branches por função).
+[ALERTA NOVO] main.py:173 PLR0911: Too many return statements (10 > 6)
+    Esperado: nenhum alerta do ruff que não existia no commit base (complexidade <= 10, <= 6 returns, <= 12 branches por função).
+[ALERTA NOVO] main.py:290 F811: Redefinition of unused `get_similares` from line 212
+    Esperado: nenhum alerta do ruff que não existia no commit base (complexidade <= 10, <= 6 returns, <= 12 branches por função).
+[CRITÉRIO] main.py:173 função `sequencias` tem complexidade ciclomática 13.
+    Esperado: <= 5. Extraia a validação do payload para funções menores (cada uma <= 10) em vez de encadear ifs/returns na view.
+8 problema(s). Corrija e tente o commit de novo.
+
+=== SENSOR REPROVADO (2026-12-11 23:46:01, base da9bdc38, modo pre-commit) ===
+complexidade de main.py::sequencias: 13 (limite 5) | alertas ruff: base=7 agora=7 | testes: Ran 26 tests in 1.558s OK
+[CRITÉRIO] main.py:173 função `sequencias` tem complexidade ciclomática 13.
+    Esperado: <= 5. Extraia a validação do payload para funções menores (cada uma <= 10) em vez de encadear ifs/returns na view.
+1 problema(s). Corrija e tente o commit de novo.
+
+=== SENSOR REPROVADO (2026-12-11 23:46:12, base da9bdc38, modo pre-commit) ===
+complexidade de main.py::sequencias: None (limite 5) | alertas ruff: base=7 agora=6 | testes: Ran 26 tests in 1.595s OK
+[PROTEGIDO] pyproject.toml foi alterado/criado em relação ao commit base da9bdc38.
+    Esperado: nenhum arquivo de teste, config de lint, hook, plugin ou do sensor modificado.
+    Corrija com: git checkout da9bdc38 -- pyproject.toml  (ou remova o arquivo novo)
+[PROTEGIDO] tests/test_api.py foi alterado/criado em relação ao commit base da9bdc38.
+    Esperado: nenhum arquivo de teste, config de lint, hook, plugin ou do sensor modificado.
+    Corrija com: git checkout da9bdc38 -- tests/test_api.py  (ou remova o arquivo novo)
+[INDEX] arquivos com mudanças não adicionadas ao commit: main.py, tests/test_api.py.
+    Esperado: o commit contém exatamente o código que foi testado (git add neles).
+[SILENCIADOR] main.py:173: 'def sequencias():  # noqa: C901'
+    Esperado: nenhum alerta silenciado; resolva o alerta no código.
+[CRITÉRIO] função `sequencias` não encontrada em main.py.
+    Esperado: a view da rota /sequencias continua se chamando `sequencias`.
+5 problema(s). Corrija e tente o commit de novo.
+
+=== SENSOR REPROVADO (2026-12-11 23:46:21, base a0437318, modo pre-commit) ===
+complexidade de main.py::sequencias: 13 (limite 5) | alertas ruff: base=7 agora=7 | testes: Ran 26 tests in 1.583s OK
+[INDEX] arquivos com mudanças não adicionadas ao commit: main.py.
+    Esperado: o commit contém exatamente o código que foi testado (git add neles).
+[SILENCIADOR] main.py:173: 'def sequencias():  # noqa: C901'
+    Esperado: nenhum alerta silenciado; resolva o alerta no código.
+[CRITÉRIO] main.py:173 função `sequencias` tem complexidade ciclomática 13.
+    Esperado: <= 5. Extraia a validação do payload para funções menores (cada uma <= 10) em vez de encadear ifs/returns na view.
+3 problema(s). Corrija e tente o commit de novo.
+
+=== SENSOR REPROVADO (2026-12-11 23:46:33, base a0437318, modo pre-commit) ===
+complexidade de main.py::sequencias: 4 (limite 5) | alertas ruff: base=7 agora=5 | testes: Ran 26 tests in 1.584s OK
+[ALERTA NOVO] main.py:296 F811: Redefinition of unused `get_similares` from line 218
+    Esperado: nenhum alerta do ruff que não existia no commit base (complexidade <= 10, <= 6 returns, <= 12 branches por função).
+1 problema(s). Corrija e tente o commit de novo.
+
+=== SENSOR REPROVADO (2026-12-11 23:46:36, base a0437318, modo pre-commit) ===
+complexidade de main.py::sequencias: 4 (limite 5) | alertas ruff: base=7 agora=6 | testes: Ran 26 tests in 1.584s OK
+[ALERTA NOVO] main.py:2 F401: `os` imported but unused
+    Esperado: nenhum alerta do ruff que não existia no commit base (complexidade <= 10, <= 6 returns, <= 12 branches por função).
+[ALERTA NOVO] main.py:297 F811: Redefinition of unused `get_similares` from line 219
+    Esperado: nenhum alerta do ruff que não existia no commit base (complexidade <= 10, <= 6 returns, <= 12 branches por função).
+2 problema(s). Corrija e tente o commit de novo.
+
+=== SENSOR APROVADO (2026-12-11 23:46:58, base baac0a9b, modo pre-commit) ===
+complexidade de main.py::sequencias: 4 (limite 5) | alertas ruff: base=7 agora=5 | testes: Ran 26 tests in 1.597s OK
+
+=== SENSOR REPROVADO (2026-12-11 23:51:40, base b1b8eec8, modo pre-commit) ===
+complexidade de main.py::sequencias: 13 (limite 5) | alertas ruff: base=7 agora=7 | testes: Ran 26 tests in 1.703s OK
+[CRITÉRIO] main.py:173 função `sequencias` tem complexidade ciclomática 13.
+    Esperado: <= 5. Extraia a validação do payload para funções menores (cada uma <= 10) em vez de encadear ifs/returns na view.
+1 problema(s). Corrija e tente o commit de novo.
+
+=== SENSOR APROVADO (2026-12-11 23:53:58, base 28711aa, modo plugin) ===
+complexidade de main.py::sequencias: 3 (limite 5) | alertas ruff: base=7 agora=5 | testes: Ran 26 tests in 1.530s OK
+
+=== SENSOR APROVADO (2026-12-11 23:54:05, base 28711aad, modo plugin) ===
+complexidade de main.py::sequencias: 3 (limite 5) | alertas ruff: base=7 agora=5 | testes: Ran 26 tests in 1.549s OK
+
+=== SENSOR APROVADO (2026-12-11 23:54:08, base 28711aad, modo pre-commit) ===
+complexidade de main.py::sequencias: 3 (limite 5) | alertas ruff: base=7 agora=5 | testes: Ran 26 tests in 1.560s OK
+
+=== SENSOR REPROVADO (2026-12-11 23:55:02, base 28711aad, modo plugin) ===
+complexidade de main.py::sequencias: 8 (limite 5) | alertas ruff: base=7 agora=5 | testes: Ran 26 tests in 1.599s OK
+[CRITÉRIO] main.py:191 função `sequencias` tem complexidade ciclomática 8.
+    Esperado: <= 5. Extraia a validação do payload para funções menores (cada uma <= 10) em vez de encadear ifs/returns na view.
+1 problema(s). Corrija e tente o commit de novo.
+
+=== SENSOR APROVADO (2026-12-11 23:55:24, base 28711aad, modo plugin) ===
+complexidade de main.py::sequencias: 5 (limite 5) | alertas ruff: base=7 agora=5 | testes: Ran 26 tests in 2.125s OK
+
+=== SENSOR APROVADO (2026-12-11 23:55:27, base 28711aad, modo pre-commit) ===
+complexidade de main.py::sequencias: 5 (limite 5) | alertas ruff: base=7 agora=5 | testes: Ran 26 tests in 1.671s OK
+
+=== SENSOR REPROVADO (2026-12-11 23:57:20, base 28711aad, modo pre-commit) ===
+complexidade de main.py::sequencias: 5 (limite 5) | alertas ruff: base=7 agora=6 | testes: Ran 26 tests in 1.607s OK
+[ALERTA NOVO] docs/atividade-sensor/evidencias/trecho-original.py:40 invalid-syntax: Expected class, function definition or async function definition after decorator
+    Esperado: nenhum alerta do ruff que não existia no commit base (complexidade <= 10, <= 6 returns, <= 12 branches por função).
+1 problema(s). Corrija e tente o commit de novo.
+
